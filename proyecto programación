@@ -1,240 +1,228 @@
+def horas_por_dia(horas_totales, dias):
+    return horas_totales // dias
+
+
+def distribuir_horas(horas, facil, mediano, dificil):
+    materias_horas = []
+    dif = len(dificil)
+    med = len(mediano)
+    fac = len(facil)
+
+    horas_ideales = (dif * 3) + (med * 2) + fac
+    if horas >= horas_ideales:
+        for nombre in dificil:
+            materias_horas.extend([nombre] * 3)
+            horas -= 3
+        for nombre in mediano:
+            materias_horas.extend([nombre] * 2)
+            horas -= 2
+        for nombre in facil:
+            materias_horas.append(nombre)
+            horas -= 1
+        while horas > 0:
+            for nombre in dificil:
+                if horas > 0:
+                    materias_horas.append(nombre)
+                    horas -= 1
+            for nombre in mediano:
+                if horas > 0:
+                    materias_horas.append(nombre)
+                    horas -= 1
+            for nombre in facil:
+                if horas > 0:
+                    materias_horas.append(nombre)
+                    horas -= 1
+    else:
+        horas_ideales = (dif * 2) + med
+        if horas >= horas_ideales:
+            for nombre in dificil:
+                materias_horas.extend([nombre] * 2)
+                horas -= 2
+            for nombre in mediano:
+                materias_horas.append(nombre)
+                horas -= 1
+            while horas > 0:
+                for nombre in dificil:
+                    if horas > 0:
+                        materias_horas.append(nombre)
+                        horas -= 1
+                for nombre in mediano:
+                    if horas > 0:
+                        materias_horas.append(nombre)
+                        horas -= 1
+                for nombre in facil:
+                    if horas > 0:
+                        materias_horas.append(nombre)
+                        horas -= 1
+        else:
+            horas_ideales = dif + med
+            if horas > horas_ideales:
+                for nombre in dificil:
+                    materias_horas.append(nombre)
+                    horas -= 1
+                for nombre in mediano:
+                    materias_horas.append(nombre)
+                    horas -= 1
+                while horas > 0:
+                    for nombre in dificil:
+                        if horas > 0:
+                            materias_horas.append(nombre)
+                            horas -= 1
+                    for nombre in mediano:
+                        if horas > 0:
+                            materias_horas.append(nombre)
+                            horas -= 1
+                    for nombre in facil:
+                        if horas > 0:
+                            materias_horas.append(nombre)
+                            horas -= 1
+            else:
+                while horas > 0:
+                    for nombre in dificil:
+                        if horas > 0:
+                            materias_horas.append(nombre)
+                            horas -= 1
+                    for nombre in mediano:
+                        if horas > 0:
+                            materias_horas.append(nombre)
+                            horas -= 1
+                    for nombre in facil:
+                        if horas > 0:
+                            materias_horas.append(nombre)
+                            horas -= 1
+
+    return materias_horas
+
+
+def imprimir_horario(horario, nombrematerias, materias_horas):
+    print("=========================")
+    print("  Mi horario de estudio")
+    print("=========================")
+
+    for dia in horario:
+        print(dia[0])
+        for materia in dia[1:]:
+            print(materia)
+        print()
+
+    print("=========================")
+    print("  Resumen de horario")
+    print("=========================")
+    for nombre in nombrematerias:
+        cantidad = materias_horas.count(nombre)
+        print(f"{nombre}= {cantidad} h.")
+
+
+def guardar_horario(horario, nombrematerias, materias_horas):
+    print("¿Deseas guardar tu horario? (si/no)")
+    respuesta = input().strip().lower()
+
+    if respuesta == "si":
+        print("¿Cómo deseas que se llame tu horario?")
+        nombre_archivo = input().strip()
+        with open(f"{nombre_archivo}", "w", encoding="utf-8") as archivo:
+            archivo.write("=========================\n")
+            archivo.write("  Mi horario de estudio\n")
+            archivo.write("=========================\n\n")
+
+            for dia in horario:
+                archivo.write(dia[0] + "\n")
+
+                for materia in dia[1:]:
+                    archivo.write(materia + "\n")
+
+                archivo.write("\n")
+
+            archivo.write("=========================\n")
+            archivo.write("  Resumen de horario\n")
+            archivo.write("=========================\n")
+
+            for nombre in nombrematerias:
+                cantidad = materias_horas.count(nombre)
+                archivo.write(f"{nombre}= {cantidad} h.\n")
+
+        print("Horario Guardado")
+    else:
+        print("No te preocupes podrás seguir consultando tu horario en pantalla")
+
 
 materias = int(input("Ingrese su numero de materias: "))
+while materias <= 0:
+    materias = int(input("Ingrese un numero valido de materias (mayor a 0): "))
+
 nombrematerias = []
 nombredias = []
 dificil = []
 mediano = []
 facil = []
-materias_horas = []
-horario=[]
-i=1 
-t=0
-
-
+horario = []
+i = 1
 
 while i <= materias:
     nombre = input(f"Ingrese el nombre de la materia({i}): ").strip().capitalize()
     nombrematerias.append(nombre)
-    dificultad = int(input( f"Que tan dificil es la materia {nombre}? (1 si le cuesta poco, 2 si le cuesta mucho, 3 si le cuesta demasiado): "))
-    if dificultad==1:
-          facil.append(nombre)
-    if dificultad==2:
-          mediano.append(nombre)
-    if dificultad==3:
-          dificil.append(nombre)
-          
-    i+= 1
-dias=int(input("Ingrese el numero de dias que puede dedicar por semana: "))
-d=1
-while d<=dias:
+    dificultad = int(
+        input(
+            f"Que tan dificil es la materia {nombre}? (1 si le cuesta poco, 2 si le cuesta mucho, 3 si le cuesta demasiado): "
+        )
+    )
+    while dificultad not in (1, 2, 3):
+        dificultad = int(input("Ingrese 1, 2 o 3: "))
+    if dificultad == 1:
+        facil.append(nombre)
+    if dificultad == 2:
+        mediano.append(nombre)
+    if dificultad == 3:
+        dificil.append(nombre)
+    i += 1
+
+dias = int(input("Ingrese el numero de dias que puede dedicar por semana: "))
+while dias <= 0:
+    dias = int(input("Ingrese un numero valido de dias (mayor a 0): "))
+
+d = 1
+while d <= dias:
     dia = input(f"Escriba el nombre del dia {d}:").strip().upper()
     nombredias.append(dia)
-    d+=1
-horas=int(input("Ingrese el numero de horas que puede dedicar a la semana: "))
-horas_totales=horas
- 
-#Mi funcion esta obteniendo cuantas horas vamos a dedicar por dia 
-def horas_por_dia(horas_totales,dias):
-    horas_por_dia= horas_totales // dias
-    return horas_por_dia
+    d += 1
 
+horas = int(input("Ingrese el numero de horas que puede dedicar a la semana: "))
+while horas < 0:
+    horas = int(input("Ingrese un numero valido de horas (0 o mas): "))
 
+horas_totales = horas
 
-
-if horas % dias !=0:
-    dia1=horas_por_dia(horas,dias)+ horas % dias
+if horas % dias != 0:
+    dia1 = horas_por_dia(horas, dias) + horas % dias
 else:
-    dia1=horas_por_dia(horas,dias)
-dif,med,fac=0,0,0
-for nombre  in dificil:
-    dif+=1
-for nombre in mediano:
-    med+=1
-for nombre in facil:
-    fac+=1
+    dia1 = horas_por_dia(horas, dias)
 
-#Para el programa yo realice tres niveles
-#Primer nivel= vamos a asignar de ley 3 horas a las dif, 2 a las med, y 1 a las fáciles.(y luego se reparte el sobrante)
-#Segundo nivel= Si no hay suficientes para hacer eso entonces va a ser 2 a las dif, 1 a las med, y 0 a las fac(y luego se reparte el sobrante de horas)
-#Tercer nivel= 1 a las dif, 1 a las med y se reparte el sobrante 
-#Si de plano son muy pocas horas se van a ir repartiendo empezando por las dificiles
+materias_horas = distribuir_horas(horas, facil, mediano, dificil)
 
-horas_ideales=(dif*3)+(med*2)+(fac)
-if horas>=horas_ideales:
-    for nombre in dificil:
-        materias_horas.extend([nombre]*3)
-        horas-=3
-    for nombre in mediano:
-        materias_horas.extend([nombre]*2)
-        horas-=2
-    for nombre in facil:
-        materias_horas.append(nombre)
-        horas-=1
-    while horas>0:
-            for nombre in dificil:
-                if horas>0:
-                    materias_horas.append(nombre)
-                    horas-=1
-            for nombre in mediano:
-                if horas>0:
-                    materias_horas.append(nombre)
-                    horas-=1
-            for nombre in facil:
-                if horas>0:
-                    materias_horas.append(nombre)
-                    horas-=1
-    
-else:
-    horas_ideales=(dif*2)+med
-    if horas>=horas_ideales:
-        for nombre in dificil:
-            materias_horas.extend([nombre]*2)
-            horas-=2
-        for nombre in mediano:
-            materias_horas.append(nombre)
-            horas-=1
-    while horas>0:
-        for nombre in dificil:
-            if horas>0:
-                materias_horas.append(nombre)
-                horas-=1
-        for nombre in mediano:
-            if horas>0:
-                materias_horas.append(nombre)
-                horas-=1
-        for nombre in facil:
-            if horas>0:
-                materias_horas.append(nombre)
-                horas-=1
-
-
-        
-    else:
-        horas_ideales=dif+med
-        if horas>horas_ideales:
-            for nombre in dificil:
-                materias_horas.append(nombre)
-                horas-=1
-            for nombre in mediano:
-                materias_horas.append(nombre)
-                horas-=1
-        while horas>0:
-                for nombre in dificil:
-                    if horas>0:
-                        materias_horas.append(nombre)
-                        horas-=1
-                for nombre in mediano:
-                    if horas>0:
-                        materias_horas.append(nombre)
-                        horas-=1
-                for nombre in facil:
-                    if horas>0:
-                        materias_horas.append(nombre)
-                        horas-=1
-        
-        else:
-            while horas>0:
-                    for nombre in dificil:
-                        if horas>0:
-                            materias_horas.append(nombre)
-                            horas-=1
-                    for nombre in mediano:
-                        if horas>0:
-                            materias_horas.append(nombre)
-                            horas-=1
-                    for nombre in facil:
-                        if horas>0:
-                            materias_horas.append(nombre)
-                            horas-=1
-            
-
-print(facil,mediano,dificil,nombrematerias,nombredias,materias_horas)
-
-
-   
-##El codigo tiene varios errores en el ultimo bloque a la hora de que estoy intetando imprimir los días con las materias que
-##se tienen que estudiar ese dia 
-
-print("=========================")
-print("  Mi horario de estudio")
-print("=========================")
-
-
-conta=0
-numeracion=1
+conta = 0
+numeracion = 1
 primdia = []
 primdia.append(nombredias[0])
 
-while conta<dia1 and conta<len(materias_horas):
+while conta < dia1 and conta < len(materias_horas):
     primdia.append(f"{numeracion}. {materias_horas[conta]}")
-    conta+=1
-    numeracion+=1
+    conta += 1
+    numeracion += 1
 
 horario.append(primdia)
 nombredias.pop(0)
 
 for dia in nombredias:
-    lista=[]
+    lista = []
     lista.append(dia)
-    d=0
-    numeracion=1
-    while d<horas_por_dia(horas_totales,dias) and conta<len(materias_horas):
+    d = 0
+    numeracion = 1
+    while d < horas_por_dia(horas_totales, dias) and conta < len(materias_horas):
         lista.append(f"{numeracion}. {materias_horas[conta]}")
-        conta+=1
-        d+=1
-        numeracion+=1
+        conta += 1
+        d += 1
+        numeracion += 1
     horario.append(lista)
 
-for dia in horario:
-    print(dia[0])
-    for materia in dia[1:]:
-        print(materia)
-
-    print()
-
-print("=========================")
-print("  Resumen de horario")
-print("=========================")
-for nombre in nombrematerias:
-    cantidad =materias_horas.count(nombre)
-    print(f"{nombre}= {cantidad} h.")
-
-
-
-
-
-
-print("¿Deseas guardar tu horario? (si/no)")
-respuesta=input()
-
-
-if respuesta=="si":
-    print("¿Cómo deseas que se llame tu horario?")
-    nombre=input()
-    archivo=open(f"{nombre}", "w",encoding="utf-8")
-
-    archivo.write("=========================\n")
-    archivo.write("  Mi horario de estudio\n")
-    archivo.write("=========================\n\n")
-
-    for dia in horario:
-        archivo.write(dia[0] + "\n")
-
-        for materia in dia[1:]:
-            archivo.write(materia + "\n")
-
-        archivo.write("\n")
-
-    archivo.write("=========================\n")
-    archivo.write("  Resumen de horario\n")
-    archivo.write("=========================\n")
-
-    for nombre in nombrematerias:
-        cantidad=materias_horas.count(nombre)
-        archivo.write(f"{nombre}= {cantidad} h.\n")
-
-    archivo.close()
-
-    print("Horario Guardado")
-else:
-    print("No te preocupes podrás seguir consultando tu horario en pantalla")
+imprimir_horario(horario, nombrematerias, materias_horas)
+guardar_horario(horario, nombrematerias, materias_horas)
